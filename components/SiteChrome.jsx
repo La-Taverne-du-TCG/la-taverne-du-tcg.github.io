@@ -1,4 +1,5 @@
 import { Code2, Globe } from 'lucide-react';
+import AuthButton from './AuthButton';
 import Logo from './Logo';
 
 const NAV = [
@@ -26,6 +27,7 @@ export default function SiteHeader() {
               {item.label}
             </a>
           ))}
+          <AuthButton />
           <a
             href="https://github.com/La-Taverne-du-TCG"
             target="_blank"
@@ -53,7 +55,7 @@ export function SiteFooter() {
         <p>Résultats publiés des tournois et ligues de l’association.</p>
         <p className="flex items-center gap-1 text-xs">
           <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-          Site public servi par GitHub Pages · données via l’API Neon (lecture seule)
+          Site public servi par GitHub Pages
         </p>
       </div>
     </footer>

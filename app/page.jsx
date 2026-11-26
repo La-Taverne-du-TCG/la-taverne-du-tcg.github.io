@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownToLine,
   CalendarDays,
   FileText,
@@ -11,8 +12,10 @@ import {
   Swords,
   Trophy,
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, countAnonymized } from '../lib/api';
+import { isBracketRound, splitBrackets } from '../lib/bracket';
 import Logo from '../components/Logo';
+import Bracket, { MatchCard } from '../components/Bracket';
 import { EventCard, LeagueCard, ResultCard, Table } from '../components/Cards';
 
 /* ─── Accueil ──────────────────────────────────────────────────────────── */
@@ -147,7 +150,7 @@ function Tournament({ id }) {
       .catch((e) =>
         setError(
           e.message === 'Non publié.'
-            ? 'Les résultats de ce tournoi ne sont pas publiés.'
+            ? 'Tournoi introuvable.'
             : `Impossible de charger le tournoi (${e.message}).`,
         ),
       );
@@ -161,6 +164,13 @@ function Tournament({ id }) {
   );
   const byId = new Map((data.players ?? []).map((p) => [p.id, p]));
   const live = data.status !== 'Terminé';
+  const medals = ['🥇', '🥈', '🥉'];
+  const rounds = data.rounds ?? [];
+  const allMatches = data.matches ?? [];
+  const bracket = splitBrackets(rounds, allMatches);
+  const swissRounds = rounds.filter((r) => !isBracketRound(r));
+  const hasBracket =
+    bracket.winners.length + bracket.losers.length + bracket.finale.length > 0;
 
   const copyLink = async () => {
     try {
@@ -205,6 +215,8 @@ function Tournament({ id }) {
         </div>
       </header>
 
+      <AnonymizedBanner count={countAnonymized(players)} />
+
       {!!players.length && (
         <section className="mb-8">
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-text">
@@ -213,7 +225,7 @@ function Tournament({ id }) {
           <Table
             headers={['Rang', 'Joueur', 'Code', 'Points', 'Buchholz', 'Statut']}
             rows={players.map((p, i) => [
-              i + 1,
+              `${medals[i] ?? ''} ${i + 1}`,
               p.name,
               p.player_code,
               p.score,
@@ -224,8 +236,37 @@ function Tournament({ id }) {
         </section>
       )}
 
-      {(data.rounds ?? []).map((round) => {
-        const matches = (data.matches ?? []).filter((m) => m.round_id === round.id);
+      {hasBracket && (
+        <>
+          {!!bracket.winners.length && (
+            <section className="mb-8">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-text">
+                <Swords className="h-5 w-5 text-accent" aria-hidden="true" /> Tableau principal
+              </h2>
+              <Bracket cols={bracket.winners} byId={byId} />
+            </section>
+          )}
+          {!!bracket.losers.length && (
+            <section className="mb-8">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-text">
+                <Swords className="h-5 w-5 text-accent" aria-hidden="true" /> Losers bracket
+              </h2>
+              <Bracket cols={bracket.losers} byId={byId} />
+            </section>
+          )}
+          {!!bracket.finale.length && (
+            <section className="mb-8">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-text">
+                <Trophy className="h-5 w-5 text-accent" aria-hidden="true" /> Grande finale
+              </h2>
+              <Bracket cols={bracket.finale} byId={byId} />
+            </section>
+          )}
+        </>
+      )}
+
+      {swissRounds.map((round) => {
+        const matches = allMatches.filter((m) => m.round_id === round.id);
         return (
           <section key={round.id} className="mb-8">
             <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-text">
@@ -237,22 +278,7 @@ function Tournament({ id }) {
             ) : (
               <div className="grid gap-3 md:grid-cols-2">
                 {matches.map((m) => (
-                  <div key={m.id} className="rounded-xl border border-border bg-panel p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-text">{byId.get(m.player1_id)?.name ?? '—'}</span>
-                      <span className="rounded-md bg-panel2 px-2 py-0.5 font-mono text-sm font-bold text-accent">
-                        {m.player1_wins}
-                      </span>
-                    </div>
-                    <div className="my-1 text-center text-xs text-muted">contre</div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-text">{byId.get(m.player2_id)?.name ?? '—'}</span>
-                      <span className="rounded-md bg-panel2 px-2 py-0.5 font-mono text-sm font-bold text-accent">
-                        {m.player2_wins}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-right text-xs text-muted">{m.status}</p>
-                  </div>
+                  <MatchCard key={m.id} m={m} byId={byId} />
                 ))}
               </div>
             )}
@@ -275,7 +301,7 @@ function League({ id }) {
       .catch((e) =>
         setError(
           e.message === 'Non publié.'
-            ? 'Le classement de cette saison n’est pas publié.'
+            ? 'Saison introuvable.'
             : `Impossible de charger la ligue (${e.message}).`,
         ),
       );
@@ -296,6 +322,7 @@ function League({ id }) {
         Du {data.start_date} au {data.end_date} · {data.status}
         {data.evenings_played != null && ` · ${data.evenings_played} soirée(s) jouée(s)`}
       </p>
+      <AnonymizedBanner count={countAnonymized(rows)} />
       <section className="mt-6">
         <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-text">
           <Trophy className="h-5 w-5 text-accent" aria-hidden="true" /> Classement
@@ -315,9 +342,13 @@ function League({ id }) {
   );
 }
 
-/* ─── Pages statiques (placeholders) ───────────────────────────────────── */
+/* ─── Pages statiques ──────────────────────────────────────────────────── */
 
-function PlaceholderPage({ icon: Icon, title, children }) {
+/** Lien d'invitation Discord de l'association (vide = non communiqué). */
+const DISCORD_INVITE_URL = '';
+
+/** Enveloppe commune des pages statiques : titre + sections en cartes. */
+function StaticPage({ icon: Icon, title, children }) {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16">
       <div className="flex items-center gap-3">
@@ -326,14 +357,154 @@ function PlaceholderPage({ icon: Icon, title, children }) {
         </div>
         <h1 className="text-2xl font-extrabold text-accent sm:text-3xl">{title}</h1>
       </div>
-      <div className="mt-6 rounded-xl border border-dashed border-border bg-panel p-6 text-muted">
-        {children}
-      </div>
+      <div className="mt-6 space-y-4">{children}</div>
     </main>
   );
 }
 
-/* ─── Divers ───────────────────────────────────────────────────────────── */
+function Section({ title, children }) {
+  return (
+    <section className="rounded-xl border border-border bg-panel p-6">
+      <h2 className="mb-2 text-lg font-bold text-text">{title}</h2>
+      <div className="space-y-2 text-sm leading-relaxed text-muted">{children}</div>
+    </section>
+  );
+}
+
+function AboutPage() {
+  return (
+    <StaticPage icon={Info} title="L’association">
+      <Section title="Qui sommes-nous ?">
+        <p>
+          La Taverne du TCG est une association de joueurs de jeux de cartes à collectionner
+          (Yu-Gi-Oh!, Magic, Pokémon…). Nous organisons des soirées régulières, des tournois
+          hebdomadaires et des ligues sur la saison.
+        </p>
+        <p>
+          Les résultats des tournois et les classements des ligues sont publiés sur ce site,
+          alimentés par l’application de gestion de l’association.
+        </p>
+      </Section>
+      <Section title="Nos activités">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Soirées jeux libres et tournois amicaux chaque semaine ;</li>
+          <li>tournois officiels en formats Suisse, Hybride (suisses + top cut) ou Élimination ;</li>
+          <li>ligues saisonnières avec classement cumulé ;</li>
+          <li>soirées spéciales (avant-premières, drafts, échanges).</li>
+        </ul>
+      </Section>
+      <Section title="Vos données personnelles (RGPD)">
+        <p>
+          Vos résultats peuvent être publiés sur ce site. Si vous ne souhaitez pas que votre nom
+          apparaisse, votre consentement RGPD est refusé : vous apparaissez alors comme
+          « Anonyme ». Vous pouvez changer ce choix à tout moment : connectez-vous avec Discord,
+          puis menu <strong className="text-text">Mon compte</strong> (en haut à droite), ou demandez
+          à un responsable via l’application.
+        </p>
+      </Section>
+    </StaticPage>
+  );
+}
+
+function RulesPage() {
+  return (
+    <StaticPage icon={FileText} title="Règlement">
+      <Section title="Formats">
+        <ul className="list-disc space-y-1 pl-5">
+          <li><strong className="text-text">Suisse</strong> : rounds en appariement suisse (jusqu’à 5), pas de re-match quand c’est possible ;</li>
+          <li><strong className="text-text">Hybride</strong> : phase suisse puis top cut (8 joueurs par défaut) en élimination ;</li>
+          <li><strong className="text-text">Élimination directe / double</strong> : tableau à élimination (simple ou double).</li>
+        </ul>
+        <p>Le règlement exact (nombre de rounds, taille du top cut, barème) est affiché dans l’application pour chaque compétition.</p>
+      </Section>
+      <Section title="Barème et départage">
+        <p>Par défaut : victoire 3 points, match nul 1 point, défaite 0 point. Départage au Buchholz puis critères secondaires.</p>
+      </Section>
+      <Section title="Ponctualité et fair-play">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Présentez-vous à l’heure : un retard important peut coûter le match ;</li>
+          <li>comportement sportif envers adversaires et arbitres ;</li>
+          <li>triche et comportements anti-jeu interdits.</li>
+        </ul>
+        <p>
+          Sanctions graduées selon la gravité : avertissement, match perdu, exclusion du tournoi,
+          voire suspension temporaire en cas de récidive.
+        </p>
+      </Section>
+      <Section title="Vos données (RGPD)">
+        <p>
+          Les résultats publiés sur ce site peuvent contenir votre nom de joueur. Votre consentement
+          RGPD est gérable à tout moment (compte connecté → Mon compte sur ce site, ou case RGPD dans
+          l’application). Vous pouvez aussi demander l’accès, la rectification ou la suppression de vos
+          données auprès d’un responsable.
+        </p>
+      </Section>
+    </StaticPage>
+  );
+}
+
+function JoinPage() {
+  return (
+    <StaticPage icon={MessageCircle} title="Nous rejoindre">
+      <Section title="1. Rejoignez notre Discord">
+        {DISCORD_INVITE_URL ? (
+          <p>
+            <a
+              href={DISCORD_INVITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 font-semibold text-bg transition-opacity hover:opacity-90"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> Rejoindre le Discord
+            </a>
+          </p>
+        ) : (
+          <p>
+            Le lien d’invitation Discord est communiqué lors des soirées et sur nos réseaux.
+            Passez nous voir, ou écrivez-nous via le formulaire de contact de l’association.
+          </p>
+        )}
+        <p>C’est sur le Discord que sont annoncés lieux, horaires et tournois.</p>
+      </Section>
+      <Section title="2. Venez à une soirée">
+        <p>Ouvert à tous, débutants comme joueurs confirmés : on vous explique les règles et on vous prête un deck si besoin.</p>
+      </Section>
+      <Section title="3. Inscrivez-vous aux tournois">
+        <p>
+          L’inscription se fait depuis l’application de l’association, avec votre compte Discord
+          (membre de l’association requis).
+        </p>
+      </Section>
+      <Section title="4. Adhésion et consentement RGPD">
+        <p>
+          L’adhésion se règle en soirée (la case « Adhésion » de l’espace association). Le
+          consentement RGPD — publier ou non votre nom sur le site public — se gère dans
+          l’application (case « RGPD ») ou ici même, connecté : menu <strong className="text-text">Mon compte</strong>.
+        </p>
+      </Section>
+    </StaticPage>
+  );
+}
+/**
+ * Bandeau d'alerte orange : affiché uniquement s'il y a PLUS D'UN joueur
+ * anonymisé (RGPD) — explique pourquoi des « Anonyme » apparaissent.
+ */
+function AnonymizedBanner({ count }) {
+  if (count <= 1) return null;
+  return (
+    <p
+      className="mb-6 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
+      role="alert"
+    >
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+      <span>
+        {count} joueur{count > 1 ? 's' : ''} apparaî{count > 1 ? 'ssent' : 'ît'} comme « Anonyme » : sans
+        consentement RGPD (case « RGPD » dans l’espace association de l’app), leur nom n’est pas publié
+        publiquement.
+      </span>
+    </p>
+  );
+}
 
 function PageError({ message }) {
   return (
@@ -367,29 +538,8 @@ export default function Page() {
   if (!kind) return <Home />;
   if (kind === 'tournament' && id) return <Tournament id={id} />;
   if (kind === 'league' && id) return <League id={id} />;
-  if (kind === 'about') {
-    return (
-      <PlaceholderPage icon={Info} title="L’association">
-        <p>Page en cours de rédaction — placeholder.</p>
-        <p className="mt-2 text-sm">La Taverne du TCG organise des tournois et des ligues de jeux de cartes.</p>
-      </PlaceholderPage>
-    );
-  }
-  if (kind === 'rules') {
-    return (
-      <PlaceholderPage icon={FileText} title="Règlement">
-        <p>Page en cours de rédaction — placeholder.</p>
-        <p className="mt-2 text-sm">Le règlement des tournois et ligues sera publié ici.</p>
-      </PlaceholderPage>
-    );
-  }
-  if (kind === 'join') {
-    return (
-      <PlaceholderPage icon={MessageCircle} title="Nous rejoindre">
-        <p>Page en cours de rédaction — placeholder.</p>
-        <p className="mt-2 text-sm">Lien vers le Discord de l’association à venir.</p>
-      </PlaceholderPage>
-    );
-  }
+  if (kind === 'about') return <AboutPage />;
+  if (kind === 'rules') return <RulesPage />;
+  if (kind === 'join') return <JoinPage />;
   return <PageError message="Page introuvable." />;
 }

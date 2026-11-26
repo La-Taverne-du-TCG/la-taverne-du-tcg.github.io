@@ -1,0 +1,120 @@
+{
+  "/api/public/tournaments": [
+    {
+      "id": 1,
+      "name": "Coupe Test",
+      "date": "2026-11-20",
+      "format": "Hybride",
+      "status": "Terminé"
+    }
+  ],
+  "/api/public/leagues": [],
+  "/api/public/tournaments/1": {
+    "id": 1,
+    "name": "Coupe Test",
+    "date": "2026-11-20",
+    "format": "Hybride",
+    "status": "Terminé",
+    "players": [
+      {
+        "id": 1,
+        "name": "Anonyme",
+        "player_code": null,
+        "score": 6,
+        "buchholz": 12,
+        "player_status": "Actif"
+      },
+      {
+        "id": 2,
+        "name": "Anonyme",
+        "player_code": null,
+        "score": 3,
+        "buchholz": 6,
+        "player_status": "Actif"
+      },
+      {
+        "id": 3,
+        "name": "Anonyme",
+        "player_code": null,
+        "score": 3,
+        "buchholz": 6,
+        "player_status": "Actif"
+      },
+      {
+        "id": 4,
+        "name": "David",
+        "player_code": null,
+        "score": 0,
+        "buchholz": 3,
+        "player_status": "Actif"
+      }
+    ],
+    "rounds": [
+      {
+        "id": 10,
+        "round_number": 1,
+        "status": "Terminé"
+      },
+      {
+        "id": 11,
+        "round_number": 2,
+        "status": "Playoff - Top 4"
+      },
+      {
+        "id": 12,
+        "round_number": 3,
+        "status": "Winners - Finale"
+      }
+    ],
+    "matches": [
+      {
+        "id": 100,
+        "round_id": 10,
+        "player1_id": 1,
+        "player2_id": 2,
+        "player1_wins": 2,
+        "player2_wins": 1,
+        "draws": 0,
+        "status": "Terminé",
+        "next_match_id": null,
+        "loser_next_match_id": null
+      },
+      {
+        "id": 1,
+        "round_id": 11,
+        "player1_id": 1,
+        "player2_id": 3,
+        "player1_wins": 2,
+        "player2_wins": 0,
+        "draws": 0,
+        "status": "Terminé",
+        "next_match_id": 5,
+        "loser_next_match_id": null
+      },
+      {
+        "id": 2,
+        "round_id": 11,
+        "player1_id": 4,
+        "player2_id": null,
+        "player1_wins": 0,
+        "player2_wins": 0,
+        "draws": 0,
+        "status": "Terminé",
+        "next_match_id": 5,
+        "loser_next_match_id": null
+      },
+      {
+        "id": 5,
+        "round_id": 12,
+        "player1_id": 1,
+        "player2_id": 4,
+        "player1_wins": 0,
+        "player2_wins": 0,
+        "draws": 0,
+        "status": "En cours",
+        "next_match_id": null,
+        "loser_next_match_id": null
+      }
+    ]
+  }
+}
