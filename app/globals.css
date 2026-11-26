@@ -1,58 +1,20 @@
-:root {
-  color-scheme: dark;
-  --bg: #0f172a;
-  --panel: #1e293b;
-  --border: #334155;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #fbbf24;
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0f172a;
+  --color-panel: #1e293b;
+  --color-panel2: #0b1220;
+  --color-border: #334155;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-accent: #fbbf24;
 }
 
-* { box-sizing: border-box; }
+html {
+  color-scheme: dark;
+}
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  @apply bg-bg text-text antialiased;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-.page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 2rem 1rem 4rem;
-}
-
-h1 { color: var(--accent); font-size: 1.6rem; margin-bottom: 0.25rem; }
-h2 { font-size: 1.15rem; margin: 1.75rem 0 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
-
-a { color: var(--accent); }
-
-.list { list-style: none; padding: 0; }
-.list li { padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.table th, .table td {
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.95rem;
-}
-.table th { background: #0b1220; color: var(--muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.04em; }
-.table tr:last-child td { border-bottom: none; }
-
-.muted { color: var(--muted); }
-.error {
-  background: #450a0a;
-  border: 1px solid #b91c1c;
-  color: #fecaca;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
 }

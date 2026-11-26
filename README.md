@@ -15,32 +15,32 @@ uniquement pour les éléments publiés, et filtrée (aucune donnée personnelle
 - `.github/workflows/pages.yml` — **workflow Pages officiel Next.js** (starter-workflows),
   actions épinglées par SHA ; poussé tel quel à la racine de `app.sites`
 
-## Publication (dépôt public dédié `app.sites`)
+## Publication (site Pages à la racine de l'org)
 
 Ce dépôt (`app`) reste **privé** — ne le rend pas public (l'historique git contient
 d'anciennes clés de chiffrement à nettoyer avant toute publication).
 
-1. Le dépôt public `La-Taverne-du-TCG/app.sites` existe (créé manuellement).
-2. **Une seule fois**, installer le workflow Pages dans `app.sites` (un PAT sans
-   scope « Workflows » ne peut pas pousser `.github/workflows/`) :
+Le site est publié sur le dépôt public **`La-Taverne-du-TCG/la-taverne-du-tcg.github.io`**
+(nom réservé GitHub : sert le site à la **racine** de l'org) :
+**https://la-taverne-du-tcg.github.io/**
+
+1. Le dépôt `la-taverne-du-tcg.github.io` est créé, avec Pages activé en mode
+   **GitHub Actions** (Settings → Pages → Source, ou
+   `gh api -X POST repos/La-Taverne-du-TCG/la-taverne-du-tcg.github.io/pages -f build_type=workflow`).
+2. **Une seule fois**, le workflow Pages officiel y est installé
+   (`.github/workflows/pages.yml` — un PAT sans scope « Workflows » ne peut pas
+   pousser les workflows, d'où l'installation manuelle) :
    ```bash
-   git clone https://github.com/La-Taverne-du-TCG/app.sites.git && cd app.sites
-   mkdir -p .github/workflows
-   cp /chemin/vers/app/SITE/.github/workflows/pages.yml .github/workflows/pages.yml
-   git add -A && git commit -m "chore: workflow Pages officiel" && git push
+   gh api -X PUT repos/La-Taverne-du-TCG/la-taverne-du-tcg.github.io/contents/.github/workflows/pages.yml \
+     -F message="chore: workflow Pages officiel" -F content="$(base64 -w0 SITE/.github/workflows/pages.yml)"
    ```
-   (Alternative : donner au PAT `SITES_PUSH_TOKEN` la permission **Workflows: Read
-   and write** sur `app.sites`, et retirer l'exclusion `.github` de
-   `publish-site.yml` pour tout pousser automatiquement.)
 3. À chaque push sur `main` touchant `SITE/**`, le workflow racine
    `.github/workflows/publish-site.yml` pousse les **sources** de `SITE/` (hors
-   `.github/`) vers `app.sites` (secret `SITES_PUSH_TOKEN` — PAT fine-grained
-   **Contents: read/write** sur `app.sites` ; à défaut `RELEASES_TOKEN` s'il
-   couvre aussi ce dépôt).
-4. Dans `app.sites`, le workflow Pages officiel s'exécute à chaque push :
-   `npm ci` → `next build` (export statique `out/`) → `deploy-pages`.
-   Prérequis côté `app.sites` : Settings → Pages → Source = **GitHub Actions**.
-5. URL publiée : `https://la-taverne-du-tcg.github.io/app.sites/`
+   `.github/`) vers ce dépôt. Secret : `SITES_PUSH_TOKEN` — PAT fine-grained
+   **Contents: read/write** sur `la-taverne-du-tcg.github.io` (à défaut
+   `RELEASES_TOKEN` s'il couvre ce dépôt).
+4. Le workflow Pages s'exécute à chaque push : `npm ci` → `next build`
+   (export statique `out/`) → `deploy-pages`.
 
 ## Développement local
 
