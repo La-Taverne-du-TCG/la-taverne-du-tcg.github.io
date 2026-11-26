@@ -407,29 +407,37 @@ function AboutPage() {
 }
 
 function RulesPage() {
+  const articles = [
+    ['Article 1 — Objet', 'Le présent règlement complète les statuts et précise le fonctionnement quotidien de La Taverne du TCG. En cas de contradiction, les statuts prévalent.'],
+    ['Article 2 — Adhésion', 'La cotisation annuelle est de 20 €. L’adhésion implique l’acceptation des statuts et du présent règlement.'],
+    ['Article 3 — Réductions sur les tournois', 'Les adhérents à jour peuvent bénéficier d’un tarif préférentiel sur les tournois. Le tarif membre et le tarif applicable aux autres participants sont annoncés avant l’inscription. Le Bureau détermine la réduction selon les contraintes de chaque événement.'],
+    ['Article 4 — Tournois et fair-play', 'Les participants respectent les règles du jeu, le règlement de l’événement et les décisions des organisateurs ou arbitres. Tricherie, fraude, manipulation volontaire des résultats ou comportement antisportif peuvent entraîner l’exclusion.'],
+    ['Article 5 — Comportement', 'Le respect des personnes et des biens est obligatoire. Violence, menaces, intimidation, harcèlement, discrimination, vol et dégradation volontaire sont interdits.'],
+    ['Article 6 — Cartes, échanges et transactions', 'Chaque participant reste responsable de ses cartes, accessoires et effets personnels. L’association n’est pas partie aux transactions privées. Toute pratique trompeuse, pression abusive ou fraude dans le cadre des activités peut donner lieu à une sanction.'],
+    ['Article 7 — Matériel et locaux', 'Le matériel et les espaces mis à disposition doivent être utilisés avec soin. Toute dégradation volontaire peut entraîner une sanction et une demande de réparation.'],
+    ['Article 8 — Sanctions', 'Selon la gravité : rappel aux règles, avertissement, exclusion d’un événement, suspension temporaire ou procédure de radiation, dans le respect des statuts.'],
+    ['Article 9 — Modification', 'Le règlement intérieur peut être modifié par le Bureau, sous réserve d’en informer les membres. Il ne peut contredire les statuts.'],
+  ];
   return (
     <StaticPage icon={FileText} title="Règlement">
-      <Section title="Formats">
+      <Section title="Règlement intérieur de l’association">
+        <p className="text-xs text-subtle">Dernière mise à jour : 22/07/2026</p>
+        <div className="space-y-3">
+          {articles.map(([title, text]) => (
+            <div key={title}>
+              <h3 className="text-sm font-bold uppercase tracking-wide text-text">{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section title="Tournois : formats et barème">
         <ul className="list-disc space-y-1 pl-5">
           <li><strong className="text-text">Suisse</strong> : rounds en appariement suisse (jusqu’à 5), pas de re-match quand c’est possible ;</li>
           <li><strong className="text-text">Hybride</strong> : phase suisse puis top cut (8 joueurs par défaut) en élimination ;</li>
           <li><strong className="text-text">Élimination directe / double</strong> : tableau à élimination (simple ou double).</li>
         </ul>
-        <p>Le règlement exact (nombre de rounds, taille du top cut, barème) est affiché dans l’application pour chaque compétition.</p>
-      </Section>
-      <Section title="Barème et départage">
-        <p>Par défaut : victoire 3 points, match nul 1 point, défaite 0 point. Départage au Buchholz puis critères secondaires.</p>
-      </Section>
-      <Section title="Ponctualité et fair-play">
-        <ul className="list-disc space-y-1 pl-5">
-          <li>Présentez-vous à l’heure : un retard important peut coûter le match ;</li>
-          <li>comportement sportif envers adversaires et arbitres ;</li>
-          <li>triche et comportements anti-jeu interdits.</li>
-        </ul>
-        <p>
-          Sanctions graduées selon la gravité : avertissement, match perdu, exclusion du tournoi,
-          voire suspension temporaire en cas de récidive.
-        </p>
+        <p>Par défaut : victoire 3 points, match nul 1 point, défaite 0 point. Départage au Buchholz puis critères secondaires. Le règlement exact de chaque compétition (nombre de rounds, taille du top cut, barème) est affiché dans l’application.</p>
       </Section>
       <Section title="Vos données (RGPD)">
         <p>
